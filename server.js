@@ -1,7 +1,6 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import mongoose from "mongoose";
 
 import leadRoutes from "./routes/leadRoutes.js";
 
@@ -31,22 +30,6 @@ app.use(
 
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
-
-/* -------------------------- MongoDB ---------------------------- */
-
-const connectDB = async () => {
-  try {
-    await mongoose.connect(process.env.MONGODB_URI);
-
-    console.log("✅ MongoDB Connected");
-  } catch (err) {
-    console.error("❌ MongoDB Connection Failed");
-    console.error(err.message);
-    process.exit(1);
-  }
-};
-
-connectDB();
 
 /* ---------------------------- Routes --------------------------- */
 
@@ -81,19 +64,6 @@ app.use((err, req, res, next) => {
 
 /* --------------------------- Start ----------------------------- */
 
-const server = app.listen(PORT, () => {
+app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
-});
-
-/* ------------------------- Shutdown ---------------------------- */
-
-process.on("SIGINT", async () => {
-  console.log("\n🛑 Closing server...");
-
-  await mongoose.connection.close();
-
-  server.close(() => {
-    console.log("✅ Server Closed");
-    process.exit(0);
-  });
 });

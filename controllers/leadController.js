@@ -1,4 +1,3 @@
-import Lead from "../models/Lead.js";
 import { sendTelegramMessage } from "../services/telegramService.js";
 
 export const createLead = async (req, res) => {
@@ -52,21 +51,17 @@ export const createLead = async (req, res) => {
       });
     }
 
-    // Save Lead
-    const lead = await Lead.create({
+    // Telegram Notification Only
+    await sendTelegramMessage({
       fullName,
       email,
       phone,
       teamSize,
     });
 
-    // Telegram Notification
-    await sendTelegramMessage(lead);
-
     return res.status(201).json({
       success: true,
       message: "Quote request submitted successfully.",
-      leadId: lead._id,
     });
 
   } catch (error) {
